@@ -217,12 +217,21 @@ function estadoLoja() {
   if (loja.pedidos_site_pausados) return { aberto: false, msg: 'Pedidos pelo site fechados no momento.' };
   const { dia, hora } = agoraSP();
   const H = d => (loja.horarios || []).find(h => +h.dia === d);
+  // cada dia pode ter vários horários (ex.: almoço e jantar)
+  const pers = h => (h && h.periodos && h.periodos.length ? h.periodos : h ? [{ abre: h.abre, fecha: h.fecha }] : [])
+    .filter(p => p.abre && p.fecha).sort((a, b) => a.abre.localeCompare(b.abre));
   const hoje = H(dia);
-  if (hoje && hoje.ativo && hora >= hoje.abre && hora < hoje.fecha) return { aberto: true, fecha: hoje.fecha };
-  if (hoje && hoje.ativo && hora < hoje.abre) return { aberto: false, msg: `Fechado agora. Abrimos hoje às ${hoje.abre}.` };
+  if (hoje && hoje.ativo) {
+    const ps = pers(hoje);
+    const agora = ps.find(p => hora >= p.abre && hora < p.fecha);
+    if (agora) return { aberto: true, fecha: agora.fecha };
+    const prox = ps.find(p => hora < p.abre);
+    if (prox) return { aberto: false, msg: `Fechado agora. Abrimos hoje às ${prox.abre}.` };
+  }
   for (let k = 1; k <= 7; k++) {
     const h = H((dia + k) % 7);
-    if (h && h.ativo) return { aberto: false, msg: `Fechado agora. Abrimos ${k === 1 ? 'amanhã' : DIAS[(dia + k) % 7]} às ${h.abre}.` };
+    const ps = h && h.ativo ? pers(h) : [];
+    if (ps.length) return { aberto: false, msg: `Fechado agora. Abrimos ${k === 1 ? 'amanhã' : DIAS[(dia + k) % 7]} às ${ps[0].abre}.` };
   }
   return { aberto: false, msg: 'Fechado no momento.' };
 }
@@ -335,7 +344,7 @@ function desenharPedido(erro) {
       </div>`).join('') || '<p class="vazio">Seu pedido está vazio.</p>'}
     <p class="dica">Quer outra marmitex? Feche e toque no tamanho de outra opção: cada toque vira uma marmitex separada.</p>
 
-    <label for="fNome">Seu nome (opcional)</label>
+    <label for="fNome">Seu nome *</label>
     <input type="text" id="fNome" maxlength="60" value="${esc(form.nome)}" autocomplete="name">
 
     <label>Como quer receber?</label>
@@ -396,6 +405,14 @@ function sugerir(t) {
 }
 
 function mensagem(r) {
+  // pedido registrado: mensagem curta (o restaurante já vê tudo no aplicativo)
+  if (r.codigo) {
+    const nome = form.nome.trim();
+    return r.retirada
+      ? `Olá! Sou ${nome} e fiz o pedido *${cod(r.codigo)}* pelo site para *retirar no local*. Pode me mandar a localização, por favor?`
+      : `Olá! Sou ${nome} e fiz o pedido *${cod(r.codigo)}* pelo site.`;
+  }
+  // não conseguiu registrar (sem internet no servidor): manda o pedido completo
   const linhas = r.itens.map(i => `${i.quantidade}× ${i.nome}${i.observacao ? ` (${i.observacao})` : ''} — ${reais(i.preco_centavos * i.quantidade)}`);
   const end = [form.rua && form.rua + (form.numero ? ', ' + form.numero : ''), form.complemento, r.bairro_nome].filter(Boolean).join(' — ');
   return [
@@ -418,6 +435,7 @@ async function pedir() {
   if (!C.whatsapp) return desenharPedido('O WhatsApp do restaurante ainda não foi configurado.');
   const est = estadoLoja();
   if (!est.aberto) return desenharPedido(est.msg + ' Chame no WhatsApp se precisar.');
+  if (!form.nome.trim()) { desenharPedido('Escreva seu nome para identificarmos o pedido.'); $('#fNome').focus(); return; }
   enviando = true;
   $('#pedir').textContent = 'Registrando pedido…';
   let r;

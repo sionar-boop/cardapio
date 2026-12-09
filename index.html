@@ -47,10 +47,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #F2A541;outline-offse
 .selo{position:absolute;top:10px;left:10px;background:var(--tom);color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:99px;box-shadow:0 4px 12px #0003}
 .opcao.top{border:2px solid var(--tom)}
 .opcao .corpo .selo{position:static;display:inline-block;margin-bottom:6px;box-shadow:none}
-.combina{margin-top:10px;display:flex;align-items:center;gap:10px;background:#FFF4DB;border:1px solid #F5D58E;color:#6B4206;border-radius:12px;padding:8px 10px;font-size:15px;animation:surge .3s ease-out}
-.combina img{width:40px;height:40px;border-radius:8px;object-fit:cover}
-.combina span{flex:1}
-.combina button{min-height:42px;background:#B45309;border-color:#B45309;color:#fff;padding:0 12px;font-size:14px}
+.opcao .combina{margin-top:10px;display:flex;align-items:center;gap:10px;background:#FFF4DB;border:1px solid #F5D58E;color:#6B4206;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3;animation:surge .3s ease-out}
+.opcao .combina img,.opcao .combina .ic{width:44px;height:44px;aspect-ratio:auto;flex:none;border-radius:8px;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.opcao .combina .tx{flex:1;min-width:0}
+.opcao .combina .tx b{display:block;font-size:15px;color:#4A2C04;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opcao .combina button{flex:none;min-height:42px;background:#B45309;border-color:#B45309;color:#fff;padding:0 12px;font-size:14px;white-space:nowrap}
 @keyframes surge{from{opacity:0;transform:translateY(-4px)}}
 .topo .aberto.pouco{background:#F2A541;color:#2A1C14}
 .topo h1{font-size:clamp(34px,9vw,52px)}
@@ -162,9 +163,10 @@ footer a{color:var(--mute)}
 <body>
 <header class="topo">
   <div class="wrap" style="padding:0">
-    <div class="marca"><span id="nome">Sabor de Casa</span> · <span id="cidade">Itajubá – MG</span></div>
-    <h1 class="chamada" id="chamada">Comida caseira quentinha</h1>
-    <p id="sub"></p>
+    <h1 id="nome">Sabor de Casa</h1>
+    <div class="cidade" id="cidade">📍 ITAJUBÁ – MG</div>
+    <p id="chamada">Comida caseira quentinha, do jeito de casa</p>
+    <p id="sub" hidden></p>
     <div class="linha2"><span class="aberto" id="estado">Carregando cardápio…</span></div>
     <button class="verCardapio" id="verCardapio">Ver o cardápio de hoje ↓</button>
   </div>
@@ -212,7 +214,7 @@ try { carrinho = JSON.parse(sessionStorage.getItem('carrinho') || '[]'); } catch
 const salvarCarrinho = () => { try { sessionStorage.setItem('carrinho', JSON.stringify(carrinho)); } catch {} };
 
 $('#nome').textContent = C.nome;
-if (C.cidade) $('#cidade').textContent = C.cidade;
+if (C.cidade) $('#cidade').textContent = '📍 ' + C.cidade;
 if (C.chamada) $('#chamada').textContent = C.chamada;
 $('#sub').textContent = C.subtitulo;
 $('#verCardapio').onclick = () => { const m = $('#menu'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -310,10 +312,6 @@ function desenharMenu() {
   const listaBeb = bebidas.concat(soltos.filter(x => x.tipo === 'bebida_doce'));
   const listaAdi = adicionais.concat(soltos.filter(x => x.tipo === 'adicional'));
   opcoes.sort((a, b) => (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0));
-  const capa = opcoes.find(o => o.foto_url && !o.esgotado) || opcoes.find(o => o.foto_url);
-  const topo = $('.topo');
-  if (capa) { topo.classList.add('foto'); topo.style.backgroundImage = `url("${capa.foto_url.replace(/"/g, '%22')}")`; }
-  else { topo.classList.remove('foto'); topo.style.backgroundImage = ''; }
   const taxas = bairros.map(b => b.taxa_centavos);
   let h = '';
   if (taxas.length || C.enderecoRetirada) {
@@ -379,12 +377,12 @@ function sugerirBebida(opId) {
   const p = produtoDe(x.produto_id);
   const div = document.createElement('div');
   div.className = 'combina';
-  div.innerHTML = `${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="">` : '🥤'}<span>Combina com <b>${esc(x.nome)}</b> · +${reais(p.preco_centavos)}</span><button type="button">+ Adicionar</button>`;
+  div.innerHTML = `${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="">` : '<span class="ic">🥤</span>'}<span class="tx">Combina com<b>${esc(x.nome)}</b>+ ${reais(p.preco_centavos)}</span><button type="button">+ Adicionar</button>`;
   div.querySelector('button').onclick = () => {
     const linha = carrinho.find(l => l.id === p.id && !l.opcaoId);
     if (linha) linha.qtd++; else carrinho.push({ id: p.id, ...pick(p), nome: x.nome, qtd: 1, obs: '' });
     salvarCarrinho(); desenharBarra();
-    div.innerHTML = `<span>✓ ${esc(x.nome)} adicionado</span>`;
+    div.innerHTML = `<span class="tx">✓ ${esc(x.nome)} adicionado ao pedido</span>`;
     setTimeout(() => div.remove(), 1500);
   };
   const alvo = document.getElementById('tams-' + opId);

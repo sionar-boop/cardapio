@@ -7,7 +7,7 @@ window.CONFIG = {
   // Endereço do site (usado na prévia do link no WhatsApp/Instagram)
   site: 'https://sabordecasaitajuba.com.br/',
   // WhatsApp da recepção: 55 + DDD + número, só números. Ex.: 5535999998888
-  whatsapp: '5535999410532',
+  whatsapp: '5535991993387',
   supabaseUrl: 'https://ovkqqocwdzzirylkezut.supabase.co',
   supabaseKey: 'sb_publishable_4Cj3ngnHGJWS3xahsIwYPg_aoPlKQbU',
   // Endereço para retirada no local (aparece no site com botão do Google Maps). Deixe '' para esconder.

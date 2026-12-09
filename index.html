@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#B83A1F">
-<title>Cardápio</title>
+<title>Sabor de Casa — Marmitex caseira em Itajubá</title>
+<meta name="description" content="Marmitex caseira feita na hora em Itajubá - MG. Veja o cardápio de hoje e peça pelo site: entrega ou retirada no local.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sabor de Casa">
+<meta property="og:title" content="Sabor de Casa · Marmitex caseira em Itajubá">
+<meta property="og:description" content="Comida caseira quentinha, feita na hora. Veja o cardápio de hoje e peça pelo site.">
+<meta property="og:url" content="https://sabordecasaitajuba.com.br/">
+<meta property="og:image" content="https://sabordecasaitajuba.com.br/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sabordecasaitajuba.com.br/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +33,26 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--paper);padding:0 16px;font-weight:700}
 button:focus-visible,input:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
 .pri{background:var(--tom);border-color:var(--tom);color:#fff}
-.topo{background:radial-gradient(120% 90% at 100% 0,#D9572F,transparent 60%),var(--tom);color:#fff;padding:28px max(5vw,18px) 34px;position:relative}
+.topo{background:radial-gradient(120% 90% at 100% 0,#D9572F,transparent 60%),var(--tom);color:#fff;padding:28px max(5vw,18px) 30px;position:relative;background-size:cover;background-position:center}
+.topo.foto{min-height:min(62vh,440px);display:flex;align-items:flex-end;padding-top:90px}
+.topo.foto::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 15%,#1c110bcc 62%,#1c110bf2)}
+.topo>.wrap{position:relative;width:100%}
+.topo .marca{font-family:'Baloo 2',Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#FFE3D6}
+.topo h1.chamada{font-size:clamp(30px,8.4vw,46px);margin:4px 0 2px;text-wrap:balance}
+.topo .linha2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.verCardapio{margin-top:16px;width:100%;max-width:420px;min-height:56px;font-size:18px;background:#fff;color:var(--tom2);border-color:#fff;font-weight:800}
+.infos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.infos div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.3}
+.infos b{display:block;font-size:15px}
+.selo{position:absolute;top:10px;left:10px;background:var(--tom);color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:99px;box-shadow:0 4px 12px #0003}
+.opcao.top{border:2px solid var(--tom)}
+.opcao .corpo .selo{position:static;display:inline-block;margin-bottom:6px;box-shadow:none}
+.combina{margin-top:10px;display:flex;align-items:center;gap:10px;background:#FFF4DB;border:1px solid #F5D58E;color:#6B4206;border-radius:12px;padding:8px 10px;font-size:15px;animation:surge .3s ease-out}
+.combina img{width:40px;height:40px;border-radius:8px;object-fit:cover}
+.combina span{flex:1}
+.combina button{min-height:42px;background:#B45309;border-color:#B45309;color:#fff;padding:0 12px;font-size:14px}
+@keyframes surge{from{opacity:0;transform:translateY(-4px)}}
+.topo .aberto.pouco{background:#F2A541;color:#2A1C14}
 .topo h1{font-size:clamp(34px,9vw,52px)}
 .topo p{margin:4px 0 0;color:#FFE3D6;font-size:17px}
 .topo .cidade{display:inline-block;margin-top:6px;font-weight:800;font-size:15px;letter-spacing:.5px;color:#fff;background:#00000026;padding:3px 10px;border-radius:8px}
@@ -131,10 +162,11 @@ footer a{color:var(--mute)}
 <body>
 <header class="topo">
   <div class="wrap" style="padding:0">
-    <h1 id="nome">Cardápio</h1>
-    <div class="cidade" id="cidade">📍 ITAJUBÁ – MG</div>
+    <div class="marca"><span id="nome">Sabor de Casa</span> · <span id="cidade">Itajubá – MG</span></div>
+    <h1 class="chamada" id="chamada">Comida caseira quentinha</h1>
     <p id="sub"></p>
-    <span class="aberto" id="estado">Carregando cardápio…</span>
+    <div class="linha2"><span class="aberto" id="estado">Carregando cardápio…</span></div>
+    <button class="verCardapio" id="verCardapio">Ver o cardápio de hoje ↓</button>
   </div>
 </header>
 
@@ -180,16 +212,17 @@ try { carrinho = JSON.parse(sessionStorage.getItem('carrinho') || '[]'); } catch
 const salvarCarrinho = () => { try { sessionStorage.setItem('carrinho', JSON.stringify(carrinho)); } catch {} };
 
 $('#nome').textContent = C.nome;
-if (C.cidade) $('#cidade').textContent = '📍 ' + C.cidade;
+if (C.cidade) $('#cidade').textContent = C.cidade;
+if (C.chamada) $('#chamada').textContent = C.chamada;
 $('#sub').textContent = C.subtitulo;
-document.title = C.nome + ' — Cardápio';
+$('#verCardapio').onclick = () => { const m = $('#menu'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 async function carregar() {
   try {
     [produtos, bairros, cardapio] = await Promise.all([
       api('/rest/v1/produtos?select=id,nome,categoria,preco_centavos,ordem,no_site&ativo=eq.true&order=ordem,nome'),
       api('/rest/v1/bairros?select=id,nome,taxa_centavos&ativo=eq.true&order=nome'),
-      api('/rest/v1/cardapio_itens?select=id,tipo,nome,descricao,foto_url,produtos_ids,ordem,esgotado,produto_id&ativo=eq.true&order=ordem,nome'),
+      api('/rest/v1/cardapio_itens?select=*&ativo=eq.true&order=ordem,nome'),
     ]);
     try { loja = (await api('/rest/v1/configuracoes?select=pedidos_site_pausados,horarios&id=eq.1'))[0] || null; } catch { loja = null; }
     // tira do carrinho o que saiu do cardápio e atualiza preços
@@ -237,8 +270,13 @@ function estadoLoja() {
 }
 function mostrarEstado() {
   const e = estadoLoja();
-  $('#estado').textContent = e.aberto ? (e.fecha ? `Aberto agora · pedidos até ${e.fecha}` : 'Faça seu pedido pelo site 👇') : 'Fechado agora';
+  let falta = null;
+  if (e.aberto && e.fecha) { const [h, m] = agoraSP().hora.split(':').map(Number); const [fh, fm] = e.fecha.split(':').map(Number); falta = fh * 60 + fm - (h * 60 + m); }
+  $('#estado').textContent = e.aberto
+    ? (falta !== null && falta <= 45 ? `Últimos pedidos: faltam ${falta} min` : e.fecha ? `Aberto agora · pedidos até ${e.fecha}` : 'Aberto agora')
+    : 'Fechado agora';
   $('#estado').classList.toggle('fechado', !e.aberto);
+  $('#estado').classList.toggle('pouco', falta !== null && falta <= 45);
   $('#avisoFechado').hidden = e.aberto;
   $('#avisoFechado').innerHTML = e.aberto ? '' : `<b>${esc(e.msg)}</b> Você pode ver o cardápio, mas os pedidos pelo site estão pausados.${C.whatsapp ? ` <a href="https://wa.me/${C.whatsapp}">Falar no WhatsApp</a>` : ''}`;
 }
@@ -271,8 +309,21 @@ function desenharMenu() {
     .map(p => ({ id: 'p:' + p.id, tipo: p.categoria === 'bebida' ? 'bebida_doce' : 'adicional', nome: p.nome, produto_id: p.id }));
   const listaBeb = bebidas.concat(soltos.filter(x => x.tipo === 'bebida_doce'));
   const listaAdi = adicionais.concat(soltos.filter(x => x.tipo === 'adicional'));
-  let h = '<section class="secOpcoes">';
-  h += `<h2 class="cat principal">Escolha sua opção</h2>`;
+  opcoes.sort((a, b) => (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0));
+  const capa = opcoes.find(o => o.foto_url && !o.esgotado) || opcoes.find(o => o.foto_url);
+  const topo = $('.topo');
+  if (capa) { topo.classList.add('foto'); topo.style.backgroundImage = `url("${capa.foto_url.replace(/"/g, '%22')}")`; }
+  else { topo.classList.remove('foto'); topo.style.backgroundImage = ''; }
+  const taxas = bairros.map(b => b.taxa_centavos);
+  let h = '';
+  if (taxas.length || C.enderecoRetirada) {
+    h += '<div class="infos">';
+    if (taxas.length) { const min = Math.min(...taxas); h += `<div><b>🛵 Entrega</b>${min ? 'taxa a partir de ' + reais(min) : 'grátis em alguns bairros'}</div>`; }
+    if (C.enderecoRetirada) h += `<div><b>🏪 Retirada</b>sem taxa, no balcão</div>`;
+    h += '</div>';
+  }
+  h += '<section class="secOpcoes">';
+  h += `<h2 class="cat principal">Escolha sua opção de hoje</h2>`;
   if (acomps.length) {
     // nome em destaque; se tiver foto, ela fica pequenininha no cantinho, ao lado do nome
     const item = a => `<span class="ac">${a.foto_url ? `<img src="${esc(a.foto_url)}" alt="" loading="lazy">` : ''}${esc(a.nome)}</span>`;
@@ -284,9 +335,10 @@ function desenharMenu() {
   h += opcoes.map(o => {
     const tams = tamanhosDa(o);
     const esg = !!o.esgotado;
-    return `<div class="opcao${esg ? ' esg' : ''}">${o.foto_url ? `<div class="foto"><img src="${esc(o.foto_url)}" alt="${esc(o.nome)}" loading="lazy">${esg ? '<span class="carimbo">ESGOTADO</span>' : ''}</div>` : ''}
-      <div class="corpo"><div class="nome">${esc(o.nome)}${esg && !o.foto_url ? ' <span class="esgTxt">ESGOTADO</span>' : ''}</div>${o.descricao ? `<div class="desc">${esc(o.descricao)}</div>` : ''}
-      <div class="tams">${esg ? '<span class="esgTxt">Acabou por hoje. Escolha outra opção.</span>' : tams.map(p => `<button data-op="${o.id}" data-tam="${p.id}" aria-label="${esc(p.nome)} de ${esc(o.nome)}">${esc(p.nome.replace(/^marmitex\s*/i, '') || p.nome)}<small>${reais(p.preco_centavos)}</small></button>`).join('') || '<span class="dica">Sem tamanhos disponíveis.</span>'}</div>
+    const selo = o.destaque && !esg ? '<span class="selo">★ Mais pedido</span>' : '';
+    return `<div class="opcao${esg ? ' esg' : ''}${selo ? ' top' : ''}" id="op-${o.id}">${o.foto_url ? `<div class="foto"><img src="${esc(o.foto_url)}" alt="${esc(o.nome)}" loading="lazy">${selo}${esg ? '<span class="carimbo">ESGOTADO</span>' : ''}</div>` : ''}
+      <div class="corpo">${selo && !o.foto_url ? selo : ''}<div class="nome">${esc(o.nome)}${esg && !o.foto_url ? ' <span class="esgTxt">ESGOTADO</span>' : ''}</div>${o.descricao ? `<div class="desc">${esc(o.descricao)}</div>` : ''}
+      <div class="tams" id="tams-${o.id}">${esg ? '<span class="esgTxt">Acabou por hoje. Escolha outra opção.</span>' : tams.map(p => `<button data-op="${o.id}" data-tam="${p.id}" aria-label="${esc(p.nome)} de ${esc(o.nome)}">${esc(p.nome.replace(/^marmitex\s*/i, '') || p.nome)}<small>${reais(p.preco_centavos)}</small></button>`).join('') || '<span class="dica">Sem tamanhos disponíveis.</span>'}</div>
       </div></div>`;
   }).join('');
   h += '</section>';
@@ -304,7 +356,7 @@ function desenharMenu() {
   document.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => {
     const p = produtos.find(x => x.id === b.dataset.tam), o = cardapio.find(x => x.id === b.dataset.op);
     carrinho.push({ id: p.id, ...pick(p), opcaoId: o.id, opcaoNome: o.nome, qtd: 1, obs: '' }); // cada toque = uma marmitex
-    salvarCarrinho(); desenharBarra();
+    salvarCarrinho(); desenharBarra(); sugerirBebida(o.id);
     const t = b.innerHTML; b.classList.add('ok'); b.innerHTML = 'Adicionada ✓'; setTimeout(() => { b.classList.remove('ok'); b.innerHTML = t; }, 900);
   });
   document.querySelectorAll('[data-extra]').forEach(b => b.onclick = () => {
@@ -316,11 +368,34 @@ function desenharMenu() {
   });
 }
 
+// depois de escolher a marmita, sugere uma bebida ou doce (uma vez, sem insistir)
+let sugerido = false;
+function sugerirBebida(opId) {
+  if (sugerido) return;
+  const temExtra = carrinho.some(l => !l.opcaoId);
+  const x = (window.__extras || []).find(e => e.tipo === 'bebida_doce' && !e.esgotado && produtoDe(e.produto_id));
+  if (temExtra || !x) return;
+  sugerido = true;
+  const p = produtoDe(x.produto_id);
+  const div = document.createElement('div');
+  div.className = 'combina';
+  div.innerHTML = `${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="">` : '🥤'}<span>Combina com <b>${esc(x.nome)}</b> · +${reais(p.preco_centavos)}</span><button type="button">+ Adicionar</button>`;
+  div.querySelector('button').onclick = () => {
+    const linha = carrinho.find(l => l.id === p.id && !l.opcaoId);
+    if (linha) linha.qtd++; else carrinho.push({ id: p.id, ...pick(p), nome: x.nome, qtd: 1, obs: '' });
+    salvarCarrinho(); desenharBarra();
+    div.innerHTML = `<span>✓ ${esc(x.nome)} adicionado</span>`;
+    setTimeout(() => div.remove(), 1500);
+  };
+  const alvo = document.getElementById('tams-' + opId);
+  if (alvo) alvo.after(div);
+}
+
 const subtotal = () => carrinho.reduce((s, l) => s + l.preco * l.qtd, 0);
 function desenharBarra() {
   const n = carrinho.reduce((s, l) => s + l.qtd, 0);
   $('#barra').classList.toggle('on', n > 0 && !location.hash.startsWith('#admin'));
-  $('#verPedido').textContent = `Ver meu pedido (${n}) · ${reais(subtotal())}`;
+  $('#verPedido').textContent = `Ver meu pedido (${n}) · ${reais(subtotal())}  →`;
 }
 
 // ---------- painel do pedido ----------
@@ -562,7 +637,7 @@ async function desenharAdmin(msg) {
 carregar().then(rota).then(() => {
   // seta animada de "role para baixo": aparece rapidinho e some
   const r = $('#rolar');
-  if (location.hash === '#admin' || document.documentElement.scrollHeight <= innerHeight + 40) return;
+  if (location.hash === '#admin' || $('#verCardapio') || document.documentElement.scrollHeight <= innerHeight + 40) return; // o botão do topo já leva ao cardápio
   r.classList.add('on');
   const some = () => r.classList.remove('on');
   setTimeout(some, 2400);

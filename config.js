@@ -2,6 +2,10 @@
 window.CONFIG = {
   nome: 'Sabor de Casa',
   subtitulo: 'Marmitex caseira feita na hora',
+  // Frase grande do topo do site
+  chamada: 'Comida caseira quentinha, do jeito de casa',
+  // Endereço do site (usado na prévia do link no WhatsApp/Instagram)
+  site: 'https://sabordecasaitajuba.com.br/',
   // WhatsApp da recepção: 55 + DDD + número, só números. Ex.: 5535999998888
   whatsapp: '5535999410532',
   supabaseUrl: 'https://ovkqqocwdzzirylkezut.supabase.co',

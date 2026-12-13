@@ -47,12 +47,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #F2A541;outline-offse
 .selo{position:absolute;top:10px;left:10px;background:var(--tom);color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:99px;box-shadow:0 4px 12px #0003}
 .opcao.top{border:2px solid var(--tom)}
 .opcao .corpo .selo{position:static;display:inline-block;margin-bottom:6px;box-shadow:none}
-.opcao .combina{margin-top:10px;display:flex;align-items:center;gap:10px;background:#FFF4DB;border:1px solid #F5D58E;color:#6B4206;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3;animation:surge .3s ease-out}
+.opcao .combina{width:100%;text-align:left;cursor:pointer;margin-top:10px;display:flex;align-items:center;gap:10px;background:#FFF4DB;border:1px solid #F5D58E;color:#6B4206;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3;animation:surge .3s ease-out}
 .opcao .combina img,.opcao .combina .ic{width:44px;height:44px;aspect-ratio:auto;flex:none;border-radius:8px;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
 .opcao .combina .tx{flex:1;min-width:0}
 .opcao .combina .tx b{display:block;font-size:15px;color:#4A2C04;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opcao .combina button{flex:none;min-height:42px;background:#B45309;border-color:#B45309;color:#fff;padding:0 12px;font-size:14px;white-space:nowrap}
 @keyframes surge{from{opacity:0;transform:translateY(-4px)}}
+input.invalido{border:2px solid #C62828!important;background:#FFF5F5}
+.erroCampo{color:#C62828;font-weight:700;font-size:14px;margin-top:4px}
 .topo .aberto.pouco{background:#F2A541;color:#2A1C14}
 .topo h1{font-size:clamp(34px,9vw,52px)}
 .topo p{margin:4px 0 0;color:#FFE3D6;font-size:17px}
@@ -340,7 +342,7 @@ function desenharMenu() {
       </div></div>`;
   }).join('');
   h += '</section>';
-  if (listaBeb.length) h += `<h2 class="cat menor">Bebidas e doces</h2><div class="extras">${listaBeb.map(linhaExtra).join('')}</div>`;
+  if (listaBeb.length) h += `<h2 class="cat menor" id="secBebidas">Bebidas e doces</h2><div class="extras">${listaBeb.map(linhaExtra).join('')}</div>`;
   if (listaAdi.length) h += `<h2 class="cat menor">Adicionais</h2><div class="extras">${listaAdi.map(linhaExtra).join('')}</div>`;
   $('#menu').innerHTML = h;
   // enquanto rola pelos pratos, a frase dos acompanhamentos desce junto, menor, sem roubar o foco
@@ -366,27 +368,17 @@ function desenharMenu() {
   });
 }
 
-// depois de escolher a marmita, sugere uma bebida ou doce (uma vez, sem insistir)
-let sugerido = false;
+// depois de escolher qualquer marmita, lembra da bebida: o toque leva até "Bebidas e doces"
 function sugerirBebida(opId) {
-  if (sugerido) return;
-  const temExtra = carrinho.some(l => !l.opcaoId);
-  const x = (window.__extras || []).find(e => e.tipo === 'bebida_doce' && !e.esgotado && produtoDe(e.produto_id));
-  if (temExtra || !x) return;
-  sugerido = true;
-  const p = produtoDe(x.produto_id);
-  const div = document.createElement('div');
-  div.className = 'combina';
-  div.innerHTML = `${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="">` : '<span class="ic">🥤</span>'}<span class="tx">Combina com<b>${esc(x.nome)}</b>+ ${reais(p.preco_centavos)}</span><button type="button">+ Adicionar</button>`;
-  div.querySelector('button').onclick = () => {
-    const linha = carrinho.find(l => l.id === p.id && !l.opcaoId);
-    if (linha) linha.qtd++; else carrinho.push({ id: p.id, ...pick(p), nome: x.nome, qtd: 1, obs: '' });
-    salvarCarrinho(); desenharBarra();
-    div.innerHTML = `<span class="tx">✓ ${esc(x.nome)} adicionado ao pedido</span>`;
-    setTimeout(() => div.remove(), 1500);
-  };
+  const sec = document.getElementById('secBebidas');
   const alvo = document.getElementById('tams-' + opId);
-  if (alvo) alvo.after(div);
+  if (!sec || !alvo || alvo.nextElementSibling?.classList.contains('combina')) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'combina';
+  b.innerHTML = '<span class="ic">🥤</span><span class="tx">Que tal uma bebida para acompanhar?<b>Toque para ver as bebidas ↓</b></span>';
+  b.onclick = () => sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  alvo.after(b);
 }
 
 const subtotal = () => carrinho.reduce((s, l) => s + l.preco * l.qtd, 0);
@@ -404,6 +396,7 @@ function fecharPainel() { $('#painel').classList.remove('on'); }
 $('#verPedido').onclick = abrirPedido;
 $('#painel').onclick = e => { if (e.target.id === 'painel') fecharPainel(); };
 
+let erroNome = false;
 function desenharPedido(erro) {
   const taxa = !retirada && bairroSel ? bairroSel.taxa_centavos : 0;
   $('#folha').innerHTML = `
@@ -417,8 +410,9 @@ function desenharPedido(erro) {
       </div>`).join('') || '<p class="vazio">Seu pedido está vazio.</p>'}
     <p class="dica">Quer outra marmitex? Feche e toque no tamanho de outra opção: cada toque vira uma marmitex separada.</p>
 
-    <label for="fNome">Seu nome *</label>
-    <input type="text" id="fNome" maxlength="60" value="${esc(form.nome)}" autocomplete="name">
+    <label for="fNome">Seu nome <span style="color:var(--tom)">(obrigatório)</span></label>
+    <input type="text" id="fNome" maxlength="60" value="${esc(form.nome)}" autocomplete="name" placeholder="Ex.: Maria Souza" class="${erroNome ? 'invalido' : ''}" aria-required="true">
+    ${erroNome ? '<div class="erroCampo">Escreva seu nome para fazer o pedido.</div>' : ''}
 
     <label>Como quer receber?</label>
     <div class="modo">
@@ -460,6 +454,7 @@ function desenharPedido(erro) {
     fb.onfocus = () => sugerir(fb.value);
   }
   $('#pedir').onclick = pedir;
+  $('#fNome').oninput = () => { if (erroNome && $('#fNome').value.trim().length >= 2) { erroNome = false; $('#fNome').classList.remove('invalido'); const e = $('.erroCampo'); if (e) e.remove(); } };
 }
 function guardarForm() {
   if (!$('#fNome')) return;
@@ -508,7 +503,12 @@ async function pedir() {
   if (!C.whatsapp) return desenharPedido('O WhatsApp do restaurante ainda não foi configurado.');
   const est = estadoLoja();
   if (!est.aberto) return desenharPedido(est.msg + ' Chame no WhatsApp se precisar.');
-  if (!form.nome.trim()) { desenharPedido('Escreva seu nome para identificarmos o pedido.'); $('#fNome').focus(); return; }
+  if (form.nome.trim().length < 2) {
+    erroNome = true; desenharPedido();
+    const f = $('#fNome'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.focus();
+    return;
+  }
+  erroNome = false;
   enviando = true;
   $('#pedir').textContent = 'Registrando pedido…';
   let r;
